@@ -1,149 +1,277 @@
 # ☁️ SkyVision
+
 ### Cloud type classification from 180° all-sky camera images
 
----
+> **Same data · same split · four models · fair comparison · best single
+> model wins.**
+
+------------------------------------------------------------------------
 
 ## 1. Goal
 
-Build a model that looks at an all-sky camera image and predicts the **cloud type**.
+Build a model that looks at an all-sky camera image and predicts the
+**cloud type**.
 
-We train **four different models separately**, compare them fairly on the same validation data,
-keep the **three best**, and use the **single best model** for the final predictions.
+We train **four different models separately**, compare them fairly on
+the same validation data, keep the **three best**, and use the **single
+best model** for the final predictions.
 
----
+------------------------------------------------------------------------
 
 ## 2. Workflow
 
-```text
-1. DATA PREPARATION
-   Load data → Inspect → Visualize → Clean → Preprocess → Split (train / validation)
-                                  │
-2. FOUR MODELS (trained separately)
-   Model 1: Fine-tuned CNN        Model 2: Frozen features + classifier
-   Model 3: Alternative architecture / Vision Transformer
-   Model 4: Physical image features + classical ML
-                                  │
-3. EVALUATION (same validation images for every model)
-   Official metric · accuracy · per-class performance · errors · inference time
-                                  │
-4. SELECTION
-   Rank the models → keep the top three → best model = final model
-                                  │
-5. FINAL OUTPUT
-   Predict test images → visualize results → create and check the submission
+The workflow below shows the shared preparation stage, independent model
+training, common evaluation, and final model selection.
+
+``` mermaid
+flowchart TD
+    A["<b>1. Shared data preparation</b><br/>Load · inspect · visualize · clean · preprocess · split"]
+    B["<b>2. Shared code and evaluation</b><br/>Same train/validation split · labels · dataloader · metric"]
+
+    subgraph M["3. Independent model training"]
+      direction LR
+      M1["<b>Member 1</b><br/>CNN fine-tuning"]
+      M2["<b>Member 2</b><br/>Frozen pretrained features"]
+      M3["<b>Member 3</b><br/>Vision Transformer"]
+      M4["<b>Member 4</b><br/>Physical features + ML"]
+    end
+
+    C["<b>4. Compare all models</b><br/>Official metric · per-class performance · confusion matrix · inference speed"]
+    D["<b>5. Select the winner</b><br/>Rank models · keep top three · choose the best individual model"]
+    E["<b>Final output</b><br/>Predict test images · visualize results · create and check submission"]
+
+    A --> B --> M
+    M --> C --> D --> E
+
+    classDef prep fill:#DDF4EC,stroke:#57A98B,color:#173D32,stroke-width:1.5px
+    classDef shared fill:#E2ECFC,stroke:#7297D1,color:#1C3458,stroke-width:1.5px
+    classDef models fill:#EEE7FC,stroke:#9A7ACB,color:#39275A,stroke-width:1.5px
+    classDef compare fill:#FFF0D9,stroke:#D6A34D,color:#5B3D12,stroke-width:1.5px
+    classDef finish fill:#DDF4EC,stroke:#57A98B,color:#173D32,stroke-width:1.5px
+    class A prep
+    class B shared
+    class M1,M2,M3,M4 models
+    class C compare
+    class D,E finish
 ```
 
----
+------------------------------------------------------------------------
 
 ## 3. Data preparation
 
-| Step | What we do |
-|---|---|
-| **Load** | Read the images and labels (folder per class, or a CSV file) |
-| **Inspect** | Number of images, classes, images per class, image sizes and format |
-| **Visualize** | Example images per class, class distribution, color and brightness per class |
-| **Clean** | Find missing, corrupted and duplicate images. Check for near-identical frames taken close together in time. |
-| **Preprocess** | Same steps for all models: keep the circular sky area, mask the dark corners, resize, normalize |
-| **Label mapping** | One fixed list of class names → numbers, used by everyone |
-| **Split** | One train/validation split, shared by all models. If images have timestamps or sessions, split by day/session so that near-identical images don't end up in both parts. Every class must appear in both parts. |
+  -----------------------------------------------------------------------
+  Step                                What we do
+  ----------------------------------- -----------------------------------
+  **Load**                            Read the images and labels (folder
+                                      per class, or a CSV file).
 
-**Rule:** all four models use the **same data, the same class mapping, the same split and the same evaluation code**. Otherwise the comparison isn't fair.
+  **Inspect**                         Count images and classes; inspect
+                                      images per class, image sizes, and
+                                      formats.
 
----
+  **Visualize**                       Display example images per class;
+                                      inspect class distribution, color,
+                                      and brightness per class.
+
+  **Clean**                           Find missing, corrupted, and
+                                      duplicate images. Check for
+                                      near-identical frames taken close
+                                      together in time.
+
+  **Preprocess**                      Use consistent preprocessing: keep
+                                      the circular sky area, mask dark
+                                      corners where appropriate, resize,
+                                      and normalize.
+
+  **Label mapping**                   Create one fixed mapping from class
+                                      names to numbers, used by everyone.
+
+  **Split**                           Create one shared train/validation
+                                      split. If timestamps or sessions
+                                      exist, consider splitting by
+                                      day/session to prevent
+                                      near-identical images appearing in
+                                      both parts. Ensure every class is
+                                      represented in both parts where
+                                      possible.
+  -----------------------------------------------------------------------
+
+**Fair-comparison rule:** all four models use the same data, class
+mapping, split, and evaluation code. Any model-specific preprocessing
+differences must be documented.
+
+------------------------------------------------------------------------
 
 ## 4. The four models
 
-| # | Model | Idea | Good for | Weakness |
-|---|---|---|---|---|
-| **1** | **Fine-tuned CNN** (e.g. ConvNeXt, EfficientNet, ResNet) | Start from a pretrained image model and retrain it on our cloud images | Usually the strongest single model with enough data | Needs a GPU and more training time. Can overfit on small data. |
-| **2** | **Frozen features + classifier** (e.g. DINOv2 or CNN features + logistic regression) | Use a pretrained model only to turn each image into numbers, then train a simple classifier on them | Fast, stable, very good on small datasets | Can't adapt the features to clouds |
-| **3** | **Alternative architecture / Vision Transformer** | A different type of pretrained model (e.g. a transformer or another CNN family) | Captures global sky context. Might be the best model. | Needs pretraining and enough data. Heavier. |
-| **4** | **Physical features + classical ML** (red/blue ratio, brightness, texture, cloud fraction → gradient boosting) | Hand-made, physically meaningful measurements | Explainable, cheap, shows *which* physics separates the clouds | Usually less accurate than deep models |
+  ---------------------------------------------------------------------------------
+  \#             Model             Idea            Good for         Weakness
+  -------------- ----------------- --------------- ---------------- ---------------
+  **1**          **Fine-tuned      Start from a    Potentially      Needs a GPU and
+                 CNN**             pretrained      strong single    more training
+                 (e.g. ConvNeXt,   image model and model when       time; can
+                 EfficientNet,     fine-tune it on enough data and  overfit on
+                 ResNet)           our cloud       compute are      small datasets.
+                                   images.         available.       
 
-**Image-specific choices (all models):**
-- **Rotation and flips** are used as augmentation, because an all-sky image has no natural "up". They're turned off if orientation matters for the labels.
-- **Color changes** are kept small or skipped, because color carries real information (blue sky vs. white or grey cloud).
-- **No aggressive cropping.** The whole sky circle stays visible.
-- **Resolution** is only increased if it measurably improves results, since thin clouds need detail but bigger images train slower.
+  **2**          **Frozen          Use a           Fast baseline;   The feature
+                 features +        pretrained      often useful on  extractor does
+                 classifier**      model to        small datasets.  not adapt to
+                 (e.g. DINOv2 or   convert each                     the cloud
+                 CNN features +    image into                       dataset.
+                 logistic          features, then                   
+                 regression)       train a simple                   
+                                   classifier.                      
 
----
+  **3**          **Alternative     Test a          Tests whether    May require
+                 architecture /    different       another          more compute
+                 Vision            pretrained      architecture     and suitable
+                 Transformer**     architecture,   captures useful  pretrained
+                                   such as a       global sky       weights.
+                                   transformer or  context.         
+                                   another CNN                      
+                                   family.                          
+
+  **4**          **Physical        Extract image   Lightweight and  Hand-designed
+                 features +        statistics and  interpretable;   features may
+                 classical ML**    train a         offers a         not capture
+                 (e.g. color       classical ML    different        complex cloud
+                 ratios,           model.          approach from    patterns.
+                 brightness,                       deep learning.   
+                 texture, cloud                                     
+                 fraction +                                         
+                 gradient                                           
+                 boosting)                                          
+  ---------------------------------------------------------------------------------
+
+### Image-specific considerations
+
+-   **Rotation and flips:** use only when orientation is irrelevant to
+    the labels. Disable them if labels depend on sun position, compass
+    direction, or another orientation cue.
+-   **Color changes:** keep them small or skip them because color
+    carries information (for example, blue sky versus white or grey
+    cloud).
+-   **Cropping:** avoid aggressive crops; keep the whole sky circle
+    visible.
+-   **Resolution:** increase it only if validation results show a
+    meaningful improvement. Thin clouds may need detail, but larger
+    images train more slowly.
+
+------------------------------------------------------------------------
 
 ## 5. Training approach
 
-1. **Quick test runs first** for each model, to see which ones are promising.
-2. **Drop clearly weak models early** and spend the time on the promising ones.
-3. **Improve step by step**, changing one thing at a time: learning rate → image size → class weights (if classes are imbalanced).
-4. **Save checkpoints** regularly (best model + latest state), so training can resume after an interruption.
+1.  **Run quick tests first.** Check that each model trains and produces
+    valid predictions.
+2.  **Stop clearly weak approaches early.** Spend more time on models
+    that show promise.
+3.  **Improve step by step.** Change one factor at a time, such as
+    learning rate, image size, or class weighting (if classes are
+    imbalanced).
+4.  **Save checkpoints regularly.** Keep the best checkpoint and the
+    latest resumable training state.
 
----
+------------------------------------------------------------------------
 
 ## 6. Evaluation
 
 Every model is evaluated on the **same validation images** and reports:
-- the **official metric** (main criterion)
-- accuracy and macro-F1
-- performance per class, plus a confusion matrix
-- the most common mistakes (with example images)
-- inference time and model size
 
-Small score differences can be noise. If two models are very close, we prefer the more **stable** and **simpler** one.
+-   The **official metric** (main selection criterion).
+-   Accuracy and macro-F1.
+-   Per-class performance and a confusion matrix.
+-   Common mistakes, with example images.
+-   Inference time and model size.
 
----
+Small score differences may be noise. If two models perform similarly,
+prefer the more stable and simpler model.
+
+------------------------------------------------------------------------
 
 ## 7. Selection
 
-| Rank | Model | Official metric | Accuracy | Macro-F1 | Weakest class | Notes |
-|---|---|---|---|---|---|---|
-| 1 | | | | | | **final model** |
-| 2 | | | | | | backup |
-| 3 | | | | | | backup |
-| 4 | | | | | | |
+  -------------------------------------------------------------------------
+  Rank     Model       Official    Accuracy    Macro-F1 Weakest   Notes
+                         metric                         class     
+  -------- -------- ----------- ----------- ----------- --------- ---------
+  1                                                               **Final
+                                                                  model**
 
-- **The best model by the official metric becomes the final model.**
-- Models 2 and 3 are kept as **backups**, with predictions ready.
-- **We don't merge models.** Each model stands on its own.
+  2                                                               Backup
 
----
+  3                                                               Backup
+
+  4                                                               
+  -------------------------------------------------------------------------
+
+-   Rank models using the **official validation metric**.
+-   Keep the top three eligible models as the strongest candidates and
+    backups.
+-   The **best individual model** becomes the final model.
+-   **Do not merge models** in this plan. Each model stands on its own.
+
+------------------------------------------------------------------------
 
 ## 8. What every model must save
 
-So that results can be compared and reused, every finished model saves:
-1. Model name and pretrained weights used
-2. Training settings (hyperparameters, preprocessing, augmentation)
-3. Class mapping and split ID
-4. Best checkpoint
-5. Training history (loss and score per epoch)
-6. Validation results (official metric, accuracy, macro-F1, per class)
-7. Validation predictions (in the shared image order)
-8. Test predictions
-9. A one-line summary: what was tried and what came out
+Each completed model should save:
 
----
+1.  Model name and exact pretrained weights/checkpoint used.
+2.  Training settings and hyperparameters.
+3.  Preprocessing and augmentation settings.
+4.  Class mapping and split ID.
+5.  Best model checkpoint.
+6.  Training history (loss and score per epoch).
+7.  Validation results (official metric, accuracy, macro-F1, and
+    per-class metrics).
+8.  Validation predictions in the shared validation-image order.
+9.  Test predictions, when generated for the final comparison/submission
+    workflow.
+10. A one-line summary of what was tried and what happened.
 
-## 9. Team
+------------------------------------------------------------------------
 
-| Person | Responsibility |
-|---|---|
-| **P1** | Data loading, split, evaluation code, model comparison, final predictions and submission |
-| **P2** | Model 1: fine-tuned CNN |
-| **P3** | Model 2: frozen features, then Model 3: alternative architecture |
-| **P4** | Data quality checks, Model 4: physical features (if time allows), visualizations and presentation |
+## 9. Team responsibilities
 
----
+  -----------------------------------------------------------------------
+  Person                              Responsibility
+  ----------------------------------- -----------------------------------
+  **P1**                              Shared data loading, split,
+                                      evaluation code, model comparison,
+                                      final predictions, and submission.
+
+  **P2**                              **Model 1:** fine-tuned CNN.
+
+  **P3**                              **Model 2:** frozen features; then
+                                      **Model 3:** alternative
+                                      architecture, if time allows.
+
+  **P4**                              Data quality checks, **Model 4:**
+                                      physical features (if time allows),
+                                      visualizations, and presentation.
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
 
 ## 10. Final output
 
-- Predictions for the test images from the **best model**
-- A checked submission file in the required format
-- Visualizations:
-  - example images per class
-  - training curves
-  - confusion matrix
-  - per-class results
-  - typical mistakes
-  - optionally, a timeline of predicted cloud types over one day
-- A short explanation of what we built, which model won and why
+-   Predictions for the test images from the **best individual model**.
+-   A checked submission file in the required format.
+-   Visualizations:
+    -   Example images per class.
+    -   Training curves.
+    -   Confusion matrix.
+    -   Per-class results.
+    -   Typical mistakes.
+    -   Optionally, a timeline of predicted cloud types over one day, if
+        suitable timestamps exist.
+-   A short explanation of what we built, which model won, and why.
 
----
+------------------------------------------------------------------------
 
-*Same data · same split · four models · fair comparison · best single model wins.*
+## Core principle
+
+**Same data · same split · four models · fair comparison · best single
+model wins.**
+
