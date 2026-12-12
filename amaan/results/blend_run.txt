@@ -1,0 +1,33 @@
+check: Armen ensemble OOF F1 with this order = 0.9355
+vitg14_448 aug=False C=0.03: CV 0.9018  (7s)
+vitg14_448 aug=False C=0.1: CV 0.9029  (13s)
+vitg14_448 aug=False C=0.3: CV 0.8996  (20s)
+vitg14_448 aug=True C=0.03: CV 0.9157  (26s)
+vitg14_448 aug=True C=0.1: CV 0.9105  (33s)
+vitg14_448 aug=True C=0.3: CV 0.9104  (41s)
+BEST fr_amaan_dinov2_vitg14_448: CV 0.9157 (aug=True, C=0.03) saved
+vitl14_448 aug=False C=0.03: CV 0.8978  (45s)
+vitl14_448 aug=False C=0.1: CV 0.8968  (51s)
+vitl14_448 aug=False C=0.3: CV 0.8934  (57s)
+vitl14_448 aug=True C=0.03: CV 0.9014  (61s)
+vitl14_448 aug=True C=0.1: CV 0.9043  (68s)
+vitl14_448 aug=True C=0.3: CV 0.9070  (74s)
+BEST fr_amaan_dinov2_vitl14_448: CV 0.9070 (aug=True, C=0.3) saved
+vitg14_224 aug=False C=0.03: CV 0.8917  (79s)
+vitg14_224 aug=False C=0.1: CV 0.8908  (85s)
+vitg14_224 aug=False C=0.3: CV 0.8924  (91s)
+vitg14_224 aug=True C=0.03: CV 0.9083  (98s)
+vitg14_224 aug=True C=0.1: CV 0.9126  (105s)
+vitg14_224 aug=True C=0.3: CV 0.9121  (113s)
+BEST fr_amaan_dinov2_vitg14_224: CV 0.9126 (aug=True, C=0.1) saved
+vitb14_448 aug=False C=0.03: CV 0.9038  (117s)
+vitb14_448 aug=False C=0.1: CV 0.9085  (122s)
+vitb14_448 aug=False C=0.3: CV 0.9073  (127s)
+vitb14_448 aug=True C=0.03: CV 0.9120  (132s)
+vitb14_448 aug=True C=0.1: CV 0.9150  (138s)
+vitb14_448 aug=True C=0.3: CV 0.9160  (144s)
+BEST fr_amaan_dinov2_vitb14_448: CV 0.9160 (aug=True, C=0.3) saved
+Armen only greedy: 0.9389 ['ft_cnxt_t448_ps', 'fr_dinov2_C0.3', 'ft_dino_b448']
+Amaan only greedy: 0.9208 ['fr_amaan_dinov2_vitb14_448', 'fr_amaan_dinov2_vitg14_224', 'fr_amaan_dinov2_vitg14_224']
+COMBINED greedy: 0.9389 ['ft_cnxt_t448_ps', 'fr_dinov2_C0.3', 'ft_dino_b448']
+done in 145s; submissions written

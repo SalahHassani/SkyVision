@@ -1,0 +1,26 @@
+{
+ "armen_only": [
+  0.9388678150121583,
+  [
+   "ft_cnxt_t448_ps",
+   "fr_dinov2_C0.3",
+   "ft_dino_b448"
+  ]
+ ],
+ "amaan_only": [
+  0.9208102178323563,
+  [
+   "fr_amaan_dinov2_vitb14_448",
+   "fr_amaan_dinov2_vitg14_224",
+   "fr_amaan_dinov2_vitg14_224"
+  ]
+ ],
+ "combined": [
+  0.9388678150121583,
+  [
+   "ft_cnxt_t448_ps",
+   "fr_dinov2_C0.3",
+   "ft_dino_b448"
+  ]
+ ]
+}

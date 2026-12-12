@@ -1,0 +1,2 @@
+timestamp_server,file,models,cv_macro_f1,validation_macro_f1,submission_id
+2026-12-12 17:16,submission_blend_armen_amaan.csv,ft_cnxt_t448_ps+fr_dinov2_C0.3+ft_dino_b448,0.9389,0.9580,6e450c90-872e-4189-b61f-a37f69a04fb3
