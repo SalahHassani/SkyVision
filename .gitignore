@@ -1,0 +1,89 @@
+# ============================================================
+# SkyVision · .gitignore
+# Push code, notebooks, docs. Never push data, models, secrets.
+# ============================================================
+
+# ---------- Dataset (never push) ----------
+skyclass-dataset/
+skyclass-dataset.zip
+skyclass-dataset.part
+*.zip
+*.part
+images/
+manifest.csv
+classes.json
+data/
+datasets/
+
+# ---------- Caches, features, predictions, model weights ----------
+cache/
+cache_*.npy
+cache_*.npz
+*.npy
+*.npz
+features/
+outputs/
+runs/
+shared/
+checkpoints/
+models/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.h5
+*.keras
+*.joblib
+*.pkl
+*.pickle
+
+# ---------- Submissions (keep only the official sample) ----------
+submission*.csv
+submissions/
+!sample_submission.csv
+
+# ---------- Secrets (team access code, LightningChart key) ----------
+.env
+.env.*
+*.key
+secrets*
+credentials*
+*token*
+config.local.*
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# ---------- Jupyter / Colab ----------
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+.virtual_documents/
+
+# ---------- Logs and temp ----------
+*.log
+*.tmp
+*.bak
+logs/
+wandb/
+mlruns/
+lightning_logs/
+
+# ---------- Generated figures (uncomment the next lines to keep them out too) ----------
+# figures/
+# *.png
+
+# ---------- OS / editors / OneDrive ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/
+*.swp
