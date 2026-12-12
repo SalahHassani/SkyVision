@@ -2,8 +2,8 @@
 
 ### Cloud type classification from 180° all-sky camera images
 
-> **Same data · same split · four models · fair comparison · best single
-> model wins.**
+> **Same data · same split · four candidates · fair comparison · best
+> single model wins.**
 
 ------------------------------------------------------------------------
 
@@ -12,9 +12,9 @@
 Build a model that looks at an all-sky camera image and predicts the
 **cloud type**.
 
-We train **four different models separately**, compare them fairly on
-the same validation data, keep the **three best**, and use the **single
-best model** for the final predictions.
+We plan to train **four different models separately**, compare them on
+the same validation data, and keep up to **three eligible models**. The
+highest-ranked model makes the final predictions.
 
 ------------------------------------------------------------------------
 
@@ -30,14 +30,14 @@ flowchart TD
 
     subgraph M["3. Independent model training"]
       direction LR
-      M1["<b>Member 1</b><br/>CNN fine-tuning"]
-      M2["<b>Member 2</b><br/>Frozen pretrained features"]
-      M3["<b>Member 3</b><br/>Vision Transformer"]
-      M4["<b>Member 4</b><br/>Physical features + ML"]
+      M1["<b>P2</b><br/>CNN fine-tuning"]
+      M2["<b>P3</b><br/>Frozen pretrained features"]
+      M3["<b>P1</b><br/>Alternative architecture"]
+      M4["<b>P4</b><br/>Physical features + ML"]
     end
 
     C["<b>4. Compare all models</b><br/>Official metric · per-class performance · confusion matrix · inference speed"]
-    D["<b>5. Select the winner</b><br/>Rank models · keep top three · choose the best individual model"]
+    D["<b>5. Select the winner</b><br/>Rank completed models · keep up to three · select one"]
     E["<b>Final output</b><br/>Predict test images · visualize results · create and check submission"]
 
     A --> B --> M
@@ -58,6 +58,17 @@ flowchart TD
 ------------------------------------------------------------------------
 
 ## 3. Data preparation
+
+Before building the shared loader and scorer, record the challenge rules
+in the shared run configuration:
+
+-   Dataset source and version, official partitions, and stable image IDs.
+-   Class definitions and label rules, including how mixed-cloud images
+    are labeled if applicable.
+-   Official metric, scoring implementation, whether higher or lower is
+    better, and the expected prediction type.
+-   Submission schema, including the sample submission, required
+    columns, image IDs, row order, and prediction format.
 
   -----------------------------------------------------------------------
   Step                                What we do
@@ -86,19 +97,25 @@ flowchart TD
   **Label mapping**                   Create one fixed mapping from class
                                       names to numbers, used by everyone.
 
-  **Split**                           Create one shared train/validation
-                                      split. If timestamps or sessions
-                                      exist, consider splitting by
-                                      day/session to prevent
-                                      near-identical images appearing in
-                                      both parts. Ensure every class is
-                                      represented in both parts where
-                                      possible.
+  **Split**                           Freeze one shared split and publish
+                                      its manifest before training.
   -----------------------------------------------------------------------
 
-**Fair-comparison rule:** all four models use the same data, class
-mapping, split, and evaluation code. Any model-specific preprocessing
-differences must be documented.
+Honor the official partitions. For splits the team controls, keep each
+capture session or day in a single partition when metadata is available.
+Keep near-duplicate frames together even when timestamps are missing.
+Check for overlap across partitions and balance class coverage at the
+group level. Publish image ID, class, group ID, and partition in the
+manifest, along with image and group counts per class in each partition.
+Fit any learned preprocessing on the training partition.
+
+If there are enough independent groups for usable class coverage in
+training, validation, and holdout, reserve a labeled holdout during
+splitting. Use the shared validation partition for model development and
+selection.
+
+All models use the same data, class mapping, split, and evaluation code.
+Document model-specific preprocessing differences.
 
 ------------------------------------------------------------------------
 
@@ -163,14 +180,20 @@ differences must be documented.
 ## 5. Training approach
 
 1.  **Run quick tests first.** Check that each model trains and produces
-    valid predictions.
-2.  **Stop clearly weak approaches early.** Spend more time on models
-    that show promise.
-3.  **Improve step by step.** Change one factor at a time, such as
-    learning rate, image size, or class weighting (if classes are
-    imbalanced).
+    valid predictions through the shared scorer.
+2.  **Complete one baseline per model.** Before training, agree on a
+    baseline deadline and compute budget for each owner. A baseline is
+    complete when it produces a checkpoint, validation predictions, and
+    an official validation score.
+3.  **Tune within agreed limits.** Record the time and trial budget
+    before tuning. Change one factor at a time and stop weak refinements
+    early.
 4.  **Save checkpoints regularly.** Keep the best checkpoint and the
     latest resumable training state.
+
+If the deadline puts the four-model comparison at risk, prioritize the
+fine-tuned CNN and frozen-feature classifier. Rank completed candidates
+and report the status of each planned run.
 
 ------------------------------------------------------------------------
 
@@ -184,8 +207,10 @@ Every model is evaluated on the **same validation images** and reports:
 -   Common mistakes, with example images.
 -   Inference time and model size.
 
-Small score differences may be noise. If two models perform similarly,
-prefer the more stable and simpler model.
+Before tuning, agree on a near-tie tolerance in the official metric's
+units. Use zero unless there is evidence to justify a wider tolerance.
+Measure end-to-end inference time, including preprocessing, with the
+same hardware and batch size. Report the median.
 
 ------------------------------------------------------------------------
 
@@ -205,11 +230,16 @@ prefer the more stable and simpler model.
   4                                                               
   -------------------------------------------------------------------------
 
--   Rank models using the **official validation metric**.
--   Keep the top three eligible models as the strongest candidates and
-    backups.
--   The **best individual model** becomes the final model.
--   **Do not merge models** in this plan. Each model stands on its own.
+-   Rank completed models by the **official validation metric**. Among
+    models within the agreed tolerance of the best score, prefer lower
+    median inference time, then smaller model size, then the better
+    official score.
+-   Use the highest-ranked checkpoint for final predictions. Keep up to
+    two runners-up as backups.
+-   If a labeled holdout was reserved, score the selected checkpoint on
+    it once after selection and report that result separately. Use the
+    validation score as a development result when it is the only labeled
+    evaluation available.
 
 ------------------------------------------------------------------------
 
@@ -218,14 +248,14 @@ prefer the more stable and simpler model.
 Each completed model should save:
 
 1.  Model name and exact pretrained weights/checkpoint used.
-2.  Training settings and hyperparameters.
+2.  Training settings, hyperparameters, and random seed.
 3.  Preprocessing and augmentation settings.
-4.  Class mapping and split ID.
+4.  Dataset version, class mapping, and split ID.
 5.  Best model checkpoint.
 6.  Training history (loss and score per epoch).
 7.  Validation results (official metric, accuracy, macro-F1, and
     per-class metrics).
-8.  Validation predictions in the shared validation-image order.
+8.  Validation predictions keyed by image ID.
 9.  Test predictions, when generated for the final comparison/submission
     workflow.
 10. A one-line summary of what was tried and what happened.
@@ -234,30 +264,24 @@ Each completed model should save:
 
 ## 9. Team responsibilities
 
-  -----------------------------------------------------------------------
-  Person                              Responsibility
-  ----------------------------------- -----------------------------------
-  **P1**                              Shared data loading, split,
-                                      evaluation code, model comparison,
-                                      final predictions, and submission.
+| Person | Model | Shared responsibility |
+| ------ | ----- | --------------------- |
+| **P1** | **Model 3** — Alternative architecture | Dataset version, split manifest, and class mapping |
+| **P2** | **Model 1** — Fine-tuned CNN | Shared data loader and final test predictions |
+| **P3** | **Model 2** — Frozen features | Shared scorer and model comparison |
+| **P4** | **Model 4** — Physical features | Data quality checks, submission, and visualizations |
 
-  **P2**                              **Model 1:** fine-tuned CNN.
-
-  **P3**                              **Model 2:** frozen features; then
-                                      **Model 3:** alternative
-                                      architecture, if time allows.
-
-  **P4**                              Data quality checks, **Model 4:**
-                                      physical features (if time allows),
-                                      visualizations, and presentation.
-  -----------------------------------------------------------------------
+P1 and P4 record the dataset and submission rules. P3 confirms the
+official scorer and prediction type. Each model owner completes the
+baseline and saves the shared artifacts.
 
 ------------------------------------------------------------------------
 
 ## 10. Final output
 
 -   Predictions for the test images from the **best individual model**.
--   A checked submission file in the required format.
+-   A submission file checked against the sample for required columns,
+    image IDs, row count, row order where required, and prediction format.
 -   Visualizations:
     -   Example images per class.
     -   Training curves.
@@ -272,6 +296,6 @@ Each completed model should save:
 
 ## Core principle
 
-**Same data · same split · four models · fair comparison · best single
-model wins.**
+**Same data · same split · four candidates · fair comparison · best
+single model wins.**
 
