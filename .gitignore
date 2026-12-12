@@ -51,6 +51,8 @@ secrets*
 credentials*
 *token*
 config.local.*
+# SSH helper scripts with server login/IP
+remote*.sh
 
 # ---------- Python ----------
 __pycache__/
