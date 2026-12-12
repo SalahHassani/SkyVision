@@ -12,7 +12,7 @@ Scores are grouped-CV Macro-F1 on the training set, not leaderboard scores.
 | `submission_v4b_greedy3_0.9389.csv` | Alternative: 3-model greedy-selected ensemble. Differs from v4_final on 1 of 352 images | 0.9389 |
 | `submission_v3_ens_0.9355.csv` | Earlier ensemble (fallback) | 0.9355 |
 | `submission_v2_ens_0.9325.csv` | Earlier ensemble (fallback) | 0.9325 |
-| `submission_v1_frozen_ens.csv` | First baseline: ensemble on frozen backbone features (fallback) | not recorded |
+| `submission_v1_frozen_ens.csv` | First baseline: ensemble on frozen backbone features (fallback) | 0.926 |
 
 v4_final is the recommended upload even though v4b's CV score is a little
 higher. v4b's 3 models were picked greedily using the same CV folds that

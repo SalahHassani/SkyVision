@@ -1,0 +1,12 @@
+{
+ "members": [
+  "ft_cnxt_t448_ps",
+  "ft_cnxt_s288",
+  "ft_cnxt_b224",
+  "ft_cnxt_t448",
+  "ft_dino_b448",
+  "fr_dinov2l_C0.05_nocw",
+  "fr_eva02b_C0.05_nocw"
+ ],
+ "oof_macro_f1": 0.9371902248352495
+}

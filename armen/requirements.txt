@@ -1,0 +1,14 @@
+# Python 3.12. Versions used for the submitted results (GPU server; install torch for your CUDA/CPU).
+torch==2.15.0
+torchvision
+timm==1.0.32
+scikit-learn==1.10.0
+numpy==2.5.5
+pandas==3.1.2
+pillow==13.0.0
+matplotlib==3.11.2
+joblib
+nbformat==5.11.1
+jupyter
+nbconvert
+requests
