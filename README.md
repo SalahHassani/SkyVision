@@ -2,7 +2,12 @@
 
 ### Cloud type classification from 180° all-sky camera images · TU Berlin ML Hackathon
 
+<<<<<<< HEAD
 > **One notebook · one shared split · four model ideas · Macro-F1 · explainable winner.**
+=======
+> **Same data · same split · four candidates · fair comparison · best
+> single model wins.**
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 ---
 
@@ -13,8 +18,14 @@ We work **inside the official starter notebook** (`skyclass_starter.ipynb`): we 
 Every teammate uses a copy of the same notebook, the same data on Google Drive, the same local split and the same metric,
 then puts **their own model** into `predict_batch`. The best model on our shared holdout gets submitted.
 
+<<<<<<< HEAD
 Judges value **thought process, creative ideas, experimentation with models, transparency and explainable AI**,
 so each part of the notebook also produces figures and notes we can show.
+=======
+We plan to train **four different models separately**, compare them on
+the same validation data, and keep up to **three eligible models**. The
+highest-ranked model makes the final predictions.
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 ---
 
@@ -53,6 +64,7 @@ flowchart TD
 
     subgraph M["Part 2 · One model per teammate (own notebook copy)"]
       direction LR
+<<<<<<< HEAD
       M1["Model 1<br/>Fine-tuned CNN"]
       M2["Model 2<br/>Frozen pretrained features"]
       M3["Model 3<br/>Alternative architecture / ViT"]
@@ -62,6 +74,17 @@ flowchart TD
     C["Part 3 · Evaluate and explain<br/>Holdout Macro-F1 · per-class · confusion · XAI"]
     D["Part 4 · Select<br/>Rank · top three · best model"]
     E["Starter cells 4-5 + Part 5<br/>Submission CSV · submit · log · pitch visuals"]
+=======
+      M1["<b>P2</b><br/>CNN fine-tuning"]
+      M2["<b>P3</b><br/>Frozen pretrained features"]
+      M3["<b>P1</b><br/>Alternative architecture"]
+      M4["<b>P4</b><br/>Physical features + ML"]
+    end
+
+    C["<b>4. Compare all models</b><br/>Official metric · per-class performance · confusion matrix · inference speed"]
+    D["<b>5. Select the winner</b><br/>Rank completed models · keep up to three · select one"]
+    E["<b>Final output</b><br/>Predict test images · visualize results · create and check submission"]
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
     A --> B --> M
     M --> C --> D --> E
@@ -82,6 +105,7 @@ flowchart TD
 
 ## 4. Google Drive layout
 
+<<<<<<< HEAD
 ```text
 MyDrive/SkyVision/
 ├── data/skyclass-dataset.zip        ← official archive (already on our Drive)
@@ -95,6 +119,24 @@ MyDrive/SkyVision/
     ├── submission_log.csv           ← time · model · holdout F1 · public F1
     └── experiment_log.csv           ← every run: who · model · change · why · holdout F1
 ```
+=======
+Before building the shared loader and scorer, record the challenge rules
+in the shared run configuration:
+
+-   Dataset source and version, official partitions, and stable image IDs.
+-   Class definitions and label rules, including how mixed-cloud images
+    are labeled if applicable.
+-   Official metric, scoring implementation, whether higher or lower is
+    better, and the expected prediction type.
+-   Submission schema, including the sample submission, required
+    columns, image IDs, row order, and prediction format.
+
+  -----------------------------------------------------------------------
+  Step                                What we do
+  ----------------------------------- -----------------------------------
+  **Load**                            Read the images and labels (folder
+                                      per class, or a CSV file).
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 **🔒 Never commit or share the team access code or the LightningChart key.**
 
@@ -113,6 +155,7 @@ Legend: **[S]** = starter cell (keep) · **[+]** = cell we add · owner in brack
 | [S] 1 Download & load | reads `manifest.csv`, `classes.json`, builds `train` / `validation` / `test` / `hidden` | — |
 | [S] 2 Load images | `image_cache` (full size RGBA) + class distribution + examples | — |
 
+<<<<<<< HEAD
 ```python
 # [+] D0 · put this BEFORE starter cell 1
 from google.colab import drive; drive.mount("/content/drive")
@@ -136,6 +179,27 @@ if not Path("skyclass-dataset.zip").exists():
 | **[+] P1.6 Shared split** | `StratifiedGroupKFold` (5 folds) on class + near-duplicate group. Fold 0 = holdout. Every class on both sides. **Frozen.** | `local_split.csv` |
 | **[+] P1.7 Shared evaluation** | `official_f1()`, `evaluate()` (Macro-F1, accuracy, per-class, confusion), `log_experiment()` | the same functions for everyone |
 | **[+] P1.8 Baseline** | logistic regression on the P1.4 physics stats → holdout Macro-F1 → `predict_batch` → starter cells 4–5 → **first submission** | proves the format, gives a reference score |
+=======
+  **Split**                           Freeze one shared split and publish
+                                      its manifest before training.
+  -----------------------------------------------------------------------
+
+Honor the official partitions. For splits the team controls, keep each
+capture session or day in a single partition when metadata is available.
+Keep near-duplicate frames together even when timestamps are missing.
+Check for overlap across partitions and balance class coverage at the
+group level. Publish image ID, class, group ID, and partition in the
+manifest, along with image and group counts per class in each partition.
+Fit any learned preprocessing on the training partition.
+
+If there are enough independent groups for usable class coverage in
+training, validation, and holdout, reserve a labeled holdout during
+splitting. Use the shared validation partition for model development and
+selection.
+
+All models use the same data, class mapping, split, and evaluation code.
+Document model-specific preprocessing differences.
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 ### Part 2: one model per teammate (own copy of the notebook)
 Each teammate runs **[S] 0–2 + [+] D0**, then **loads the shared files** instead of re-doing Part 1:
@@ -190,6 +254,7 @@ tr, ho = split[split.fold != 0], split[split.fold == 0]          # the SAME hold
 
 ---
 
+<<<<<<< HEAD
 ## 7. Rules that keep it fair and transparent
 
 1. **One split** (`local_split.csv`, fold 0 = holdout), never changed after P1.6.
@@ -198,6 +263,25 @@ tr, ho = split[split.fold != 0], split[split.fold == 0]          # the SAME hold
 4. **Submit only real improvements.** Don't tune against the public score. **Keep the last 10 submissions strong.**
 5. **Honest XAI:** heatmaps show where attention is, not "understanding".
 6. **Keys stay private.**
+=======
+1.  **Run quick tests first.** Check that each model trains and produces
+    valid predictions through the shared scorer.
+2.  **Complete one baseline per model.** Before training, agree on a
+    baseline deadline and compute budget for each owner. A baseline is
+    complete when it produces a checkpoint, validation predictions, and
+    an official validation score.
+3.  **Tune within agreed limits.** Record the time and trial budget
+    before tuning. Change one factor at a time and stop weak refinements
+    early.
+4.  **Save checkpoints regularly.** Keep the best checkpoint and the
+    latest resumable training state.
+
+If the deadline puts the four-model comparison at risk, prioritize the
+fine-tuned CNN and frozen-feature classifier. Rank completed candidates
+and report the status of each planned run.
+
+------------------------------------------------------------------------
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 ---
 
@@ -210,8 +294,15 @@ tr, ho = split[split.fold != 0], split[split.fold == 0]          # the SAME hold
 | 3 | | | | | | | Backup |
 | 4 | | | | | | | |
 
+<<<<<<< HEAD
 Rank by **holdout Macro-F1** (the holdout is ~20%, so small gaps can be noise; prefer the stabler, simpler model).
 The top three are kept as checkpoints. The best one is submitted, optionally retrained on all labeled data. **No ensembles** unless the team decides otherwise.
+=======
+Before tuning, agree on a near-tie tolerance in the official metric's
+units. Use zero unless there is evidence to justify a wider tolerance.
+Measure end-to-end inference time, including preprocessing, with the
+same hardware and batch size. Report the median.
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 ---
 
@@ -231,10 +322,81 @@ Whoever finishes first takes **Model 4** and the **pitch visuals**.
 
 ## 10. Order of work
 
+<<<<<<< HEAD
 1. **P1:** D0 + Part 1 → shared files on Drive → **baseline submission accepted**
 2. **Everyone (in parallel):** set up their notebook copy with M0 while Part 1 runs, then train their model as soon as `local_split.csv` exists
 3. **Each model:** quick sanity run → improve one change at a time → evaluate → explain → save
 4. **P1:** compare (C1/C2) → submit the best model → keep the last 10 submissions strong
 5. **All:** pitch visuals + story: what we tried, why the winner wins, where it fails
+=======
+-   Rank completed models by the **official validation metric**. Among
+    models within the agreed tolerance of the best score, prefer lower
+    median inference time, then smaller model size, then the better
+    official score.
+-   Use the highest-ranked checkpoint for final predictions. Keep up to
+    two runners-up as backups.
+-   If a labeled holdout was reserved, score the selected checkpoint on
+    it once after selection and report that result separately. Use the
+    validation score as a development result when it is the only labeled
+    evaluation available.
+
+------------------------------------------------------------------------
+
+## 8. What every model must save
+
+Each completed model should save:
+
+1.  Model name and exact pretrained weights/checkpoint used.
+2.  Training settings, hyperparameters, and random seed.
+3.  Preprocessing and augmentation settings.
+4.  Dataset version, class mapping, and split ID.
+5.  Best model checkpoint.
+6.  Training history (loss and score per epoch).
+7.  Validation results (official metric, accuracy, macro-F1, and
+    per-class metrics).
+8.  Validation predictions keyed by image ID.
+9.  Test predictions, when generated for the final comparison/submission
+    workflow.
+10. A one-line summary of what was tried and what happened.
+
+------------------------------------------------------------------------
+
+## 9. Team responsibilities
+
+| Person | Model | Shared responsibility |
+| ------ | ----- | --------------------- |
+| **P1** | **Model 3** — Alternative architecture | Dataset version, split manifest, and class mapping |
+| **P2** | **Model 1** — Fine-tuned CNN | Shared data loader and final test predictions |
+| **P3** | **Model 2** — Frozen features | Shared scorer and model comparison |
+| **P4** | **Model 4** — Physical features | Data quality checks, submission, and visualizations |
+
+P1 and P4 record the dataset and submission rules. P3 confirms the
+official scorer and prediction type. Each model owner completes the
+baseline and saves the shared artifacts.
+
+------------------------------------------------------------------------
+
+## 10. Final output
+
+-   Predictions for the test images from the **best individual model**.
+-   A submission file checked against the sample for required columns,
+    image IDs, row count, row order where required, and prediction format.
+-   Visualizations:
+    -   Example images per class.
+    -   Training curves.
+    -   Confusion matrix.
+    -   Per-class results.
+    -   Typical mistakes.
+    -   Optionally, a timeline of predicted cloud types over one day, if
+        suitable timestamps exist.
+-   A short explanation of what we built, which model won, and why.
+
+------------------------------------------------------------------------
+
+## Core principle
+
+**Same data · same split · four candidates · fair comparison · best
+single model wins.**
+>>>>>>> c8b4505da75d2825efe7075d7303041e66600f08
 
 **Done when:** the best model is submitted and logged, the top three are saved, the figures are ready, and the experiment log tells the story.
