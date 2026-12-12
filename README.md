@@ -1,13 +1,13 @@
-# ☁️ SkyVision: Hackathon Plan v3.3
+# ☁️ SkyVision: Hackathon Plan v3.3.1
 
 **TU Berlin Machine Learning Hackathon · Saturday 12 December 2026**
-**Scope: Target A only**: run **four candidate model branches**, rank them fairly, identify the **top three individual models**, compare single vs. ensemble strategies, and submit the **best validated solution**.
+**Scope: Target A only**: run **four candidate model branches**, rank them fairly, identify the **top three individual models**, and submit the **best single validated model**. **We don't merge or ensemble models.** Each branch is trained separately and the best one wins.
 *Out of scope (Target B):* a user-facing SkyVision application. Postponed, not part of this plan.
 
 **Status:** pre-event plan. Decisions marked **⏳ 13:00** wait for the official challenge information. Nothing here is a fact about the dataset.
 
-> **Principle:** build several candidates intelligently, select three based on evidence, and submit the best validated solution,
-> not necessarily the most complicated one.
+> **Principle:** train several candidates separately, rank them on evidence, and submit the best validated single model.
+> The runners-up are our backups.
 
 ### Main workflow
 ```text
@@ -21,10 +21,9 @@ FOUR CANDIDATE BRANCHES  (parallel, section 11)
 SHARED VALIDATION & COMPARISON  (P1)
   official metric (+ noise) · per-class performance · errors · inference time · stability
                 │
-TOP THREE INDIVIDUAL MODELS  (ranked by the official metric; diversity NOT required here)
+TOP THREE INDIVIDUAL MODELS  (ranked by the official metric, noise and stability considered)
                 │
-FINAL STRATEGY COMPARISON  (diversity matters HERE)
-  best single · best two-model ensemble · three-model ensemble → simplest one that wins beyond noise
+FINAL MODEL = rank #1  ·  #2 and #3 = ready backups (artifacts + test predictions saved)
                 │
 FINAL SOLUTION
   predict official test set → visualize → verify submission → submit → preserve artifacts
@@ -53,7 +52,7 @@ FINAL SOLUTION
 - [ ] Screening of branches B1–B4 (14:05–14:45) → **continue / drop each branch** (14:45) → full evaluation → **top-three ranking** (16:15)
 
 **16:45–18:30: selection, submission, pitch** (sections 13–16)
-- [ ] Final prediction strategy chosen (16:45) → **final submission accepted by 17:30** → 🔒 **17:45 freeze** → pitch rehearsals
+- [ ] Final model chosen = rank #1 (16:45) → **final submission accepted by 17:30** → 🔒 **17:45 freeze** → pitch rehearsals
 
 ---
 
@@ -65,8 +64,11 @@ FINAL SOLUTION
 | v2 / v2.1 | 10:20 / 10:45 | Lean plan: sanity submission → baselines → fine-tuning → ensemble *(kept in `README.md`)* |
 | v3 | 11:30 | Reliability revision: team formation, challenge procedure, M0 milestone, validation protocol, artifact contract *(kept in `HACKATHON_PLAN_v3.md`)* |
 | v3.2 | 12:05 | Target A focus: three-model selection, experiment cards, parallel work, ensemble rigor, timeline fixes *(kept in `HACKATHON_PLAN_v3.2.md`)* |
-| **v3.3** | 12:40 | **Four explicit branches · individual ranking separated from ensemble selection · task-dependent output contract · screening vs. eligible vs. final · experiment claiming · main workflow** *(this document; last pre-event revision)* |
+| v3.3 | 12:40 | **Four explicit branches · individual ranking separated from ensemble selection · task-dependent output contract · screening vs. eligible vs. final · experiment claiming · main workflow** *(kept in `HACKATHON_PLAN_v3.3.md`)* |
+| **v3.3.1** | 12:45 | **Team decision: no model merging/ensembling. Final = best single model, #2/#3 = backups.** *(this document)* |
 | v3.4 | ~13:25 | Merge with the official challenge information *(to do)* |
+
+**v3.3 → v3.3.1:** ensembling removed by team decision. Each branch is trained separately, the best single model is submitted, and the runners-up are backups.
 
 **v3.2 → v3.3 in short:** four named branches B1–B4 with owners (B4 optional) · **top three = best individual models by the official metric (diversity no longer required)** · diversity/complementarity used only for **ensemble** selection · probability contract per task type · three run stages (screening → eligible candidate → final) · experiment claiming to avoid duplicates · workflow diagram.
 
@@ -178,7 +180,7 @@ Research hint (unconfirmed): a public TU Berlin "CloudClass" set (443 images, 5 
 | **M1** trusted baseline | ≤ 14:45 | First learned model submitted + scored on the shared split | Submit the best working thing. Drop one screening candidate. |
 | **M2** branch decision | 14:45 | Each branch B1–B4 marked continue / drop based on screening | Continue with the branches that have results. Drop B4 first. |
 | **M3** top three ranked | ≤ 16:15 | Eligible candidates ranked. Top three individual models identified. | Proceed with however many are eligible. Never wait for an unfinished run. |
-| **M4** final submission | **≤ 17:30** | Final strategy (section 13) submitted, accepted, logged | The last accepted best-so-far stands. No panic changes. |
+| **M4** final submission | **≤ 17:30** | Final model (rank #1) submitted, accepted, logged | The last accepted best-so-far stands. No panic changes. |
 | **M5** pitch ready | ≤ 18:15 | Rehearsed ≥ 3× under 2 minutes | Shorten to 3 slides: problem, result, one insight |
 
 **Standing rule: the best validated model so far is always submitted.** At every sync, if a better eligible model exists, P1 submits it.
@@ -257,9 +259,9 @@ Serious = evidence that validation is systematically contaminated (e.g. duplicat
 |---|---|---|---|
 | Single-label multiclass | (n_validation, n_classes) | finite softmax probabilities in [0, 1] | rows sum ≈ 1 · shared validation order + class order |
 | Multi-label | (n_validation, n_classes) | finite sigmoid probabilities in [0, 1] | rows **don't** need to sum to 1 · thresholds chosen per the official metric on validation, recorded in the artifacts |
-| Ordinal / other | defined by P1 at 13:25 | | must allow fair comparison and combination, documented in the evaluation package |
+| Ordinal / other | defined by P1 at 13:25 | | must allow fair comparison, documented in the evaluation package |
 
-  Models without native probabilities (e.g. some classical models) must output calibrated scores in the same contract, or they're excluded from averaging (they can still win as a single model).
+  Models without native probabilities (e.g. some classical models) only need correct predicted labels for ranking, unless the official metric needs probabilities.
 
 ---
 
@@ -270,10 +272,10 @@ Serious = evidence that validation is systematically contaminated (e.g. duplicat
 |---|---|---|
 | **Screening run** | Short, cheap run to decide whether a branch is worth pursuing. **May reject a branch. Can't be selected.** | branch owner |
 | **Eligible candidate** | Fully evaluated run with the complete artifact contract on the frozen protocol (section 9e) | P1 confirms eligibility |
-| **Top three** | The three best **individual** eligible candidates **by the official metric** (with noise and stability considered). Diversity is **not** required. | P1 at 16:15 |
-| **Final prediction strategy** | Best single model **or** a validated 2- or 3-model combination. **Diversity and complementarity matter here.** (section 13) | P1 at 16:45 |
+| **Top three** | The three best **individual** eligible candidates **by the official metric** (with noise and stability considered) | P1 at 16:15 |
+| **Final model** | Rank #1 of the top three. #2 and #3 stay as ready backups. **No merging.** (section 13) | P1 at 16:45 |
 
-Don't fully train weak branches: if screening shows a branch clearly below the others (beyond noise) with no complementary strength, stop it.
+Don't fully train weak branches: if screening shows a branch clearly below the others (beyond noise), stop it and move its owner's GPU time to the strongest branch.
 
 ### 9a. Decisions driven by the data (⏳ after rapid checks)
 | Observation | Decision |
@@ -285,7 +287,7 @@ Don't fully train weak branches: if screening shows a branch clearly below the o
 | Low native resolution | Don't upscale beyond native detail |
 | High resolution + fine cloud texture | Test a larger input **only if** validation improves enough to justify the cost |
 | Limited GPU memory | Smaller model/batch first |
-| < 90 min left | No new architectures. Only tuning, combination and verification. |
+| < 90 min left | No new architectures. Only tuning of the leading models and verification. |
 
 ### 9b. Candidate approaches (alternatives, not a fixed list)
 | Family | Typical role | Requires |
@@ -299,10 +301,10 @@ Don't fully train weak branches: if screening shows a branch clearly below the o
 Exact architectures are chosen at 14:45 from screening results, **not in advance**.
 
 ### 9c. The four branches and the 14:45 branch decision
-The four branches are **candidate approaches, adapted to the official data, rules, metric and compute**. Different branches naturally give
-different kinds of models, which helps a later ensemble, but **branch identity never overrides individual performance** in the ranking.
+The four branches are **candidate approaches, adapted to the official data, rules, metric and compute**. Trying different kinds of models
+raises the chance that one of them is very strong. **Only individual performance counts** in the ranking.
 
-At 14:45 each branch is marked **continue** (promising, or complementary) or **drop** (clearly weaker beyond noise and no complementary strength).
+At 14:45 each branch is marked **continue** (promising) or **drop** (clearly weaker beyond noise). Freed-up people help improve the leading branch.
 Within a continued branch, seeds/learning rates/resolutions are **tuning steps**, not new branches.
 
 ### 9d. All-sky image handling (justify each choice)
@@ -316,7 +318,7 @@ Within a continued branch, seeds/learning rates/resolutions are **tuning steps**
 | **Resizing** | Resize the circle uniformly. Keep the aspect ratio. Cache resized images to save time. |
 | **Shortcut learning** | Check whether classes correlate with **time of day, season, sun position, overexposure, lens dirt/raindrops or metadata**. If they do, prefer group-aware validation and be careful in the pitch. Never feed timestamps as features unless the rules allow it and it isn't a leak. |
 
-### 9e. Eligibility, rejection and complementarity
+### 9e. Eligibility and rejection
 **A candidate is eligible for the top three only if:** it passes the artifact contract (section 10c), uses the current split ID and class mapping,
 uses allowed resources (P-a to P-d), and its inference on the full test set fits the remaining time.
 
@@ -326,20 +328,14 @@ uses allowed resources (P-a to P-d), and its inference on the full test set fits
 - it shows evidence of shortcut use or leakage
 - it's unstable (scores swing strongly between adjacent epochs or near-identical runs)
 - inference is too slow or it uses disallowed resources
-- it collapses on a class that matters for the official metric, unless the ensemble compensates
+- it collapses on a class that matters for the official metric
 
-**Not a rejection reason:** resembling another model or coming from the same branch. A strong model stays in the top three. Redundancy only matters when choosing ensemble members.
-
-**Complementarity check (P1, for ensemble selection only):**
-1. **Disagreement rate** between two models on validation (how often their top predictions differ). Very low = redundant.
-2. **Per-class strengths:** does model B do better on the classes where A is weak?
-3. **Ensemble gain:** does the equal-weight average of A + B beat A alone on the official metric?
+**Not a rejection reason:** resembling another model or coming from the same branch.
 
 ### 9f. Selecting without overfitting a small validation set
 - Treat small score differences as **noise**. Estimate it quickly: a bootstrap over validation images (P1), or at least compare the gap with what flipping a few predictions would change.
 - **Limit the number of compared variants** per branch. Tune at most 2–3 settings, mainly the learning rate.
 - When scores are within noise: prefer the **simpler, more stable, more diverse** model.
-- Don't tune ensemble weights on a small validation set. **Equal weights by default.**
 - Don't choose by the public leaderboard. It may be a small or partial test subset.
 
 ---
@@ -349,7 +345,7 @@ uses allowed resources (P-a to P-d), and its inference on the full test set fits
 ### 10a. Roles and branch ownership
 | Role | Name | Primary (protected) | Branch work |
 |---|---|---|---|
-| **P1: Competition, evaluation & submissions** | ______ | Challenge analysis, M0/M1, evaluation package, **all submissions**, submission log, eligibility checks, ranking, ensemble decision | none required. May run cheap jobs only if they never delay a submission. |
+| **P1: Competition, evaluation & submissions** | ______ | Challenge analysis, M0/M1, evaluation package, **all submissions**, submission log, eligibility checks, ranking, final model decision | none required. May run cheap jobs only if they never delay a submission. |
 | **P2: Primary fine-tuning** | ______ | Main GPU experiments | **B1** fine-tuned CNN. Takes **B3** if P3 is overloaded. |
 | **P3: Frozen features & alternative architecture** | ______ | GPU/CPU experiments | **B2** frozen features + classifier (fast, starts first), then **B3** alternative architecture / ViT |
 | **P4: Data integrity, error analysis & pitch** | ______ | Data checks, leakage evidence, error analysis, visuals, **pitch**, backup submitter | **B4** physical features + ML **only when practical** (CPU, ≤ 30 min of work, never at the cost of data checks or the pitch) |
@@ -399,7 +395,7 @@ Saved in the shared folder under a unique run name `<person>_<branch>_<change>_<
 
 ## 11. Experiment cards (⏳ re-ordered at step 10)
 
-**Run stages:** screening (decides whether to continue) → eligible candidate (full evaluation + artifacts) → final (selected at 16:45).
+**Run stages:** screening (decides whether to continue) → eligible candidate (full evaluation + artifacts) → final model (rank #1 at 16:45).
 
 | Card | Branch / experiment | Owner | Conditions | Screening (14:05–14:45) | Full evaluation (14:45–16:15) | Stop if | Next decision |
 |---|---|---|---|---|---|---|---|
@@ -407,13 +403,12 @@ Saved in the shared folder under a unique run name `<person>_<branch>_<change>_<
 | **B1** | **Fine-tuned CNN** | P2 | P-a ✅, GPU | 1–2 pretrained architectures, short runs, moderate input, time per epoch measured | iterate one change at a time: LR → resolution (if justified) → class weighting (if imbalanced) → TTA (if justified) | screening run > 25 min, or 2 changes without gain, or a run > 45 min | best version → eligible candidate |
 | **B2** | **Frozen pretrained features + classifier** | P3 | P-a ✅ (GPU helpful) | 1–2 feature extractors + linear classifier. **Usually the M1 submission.** | regularization tuning, rotation-averaged features (if justified) | extraction too slow → smaller model/input | strong → candidate. Weak → one other extractor, then stop. |
 | **B3** | **Alternative architecture / vision transformer** | P3 (P2 if P3 is busy, P5 if present) | P-a ✅, GPU, ≥ 2 h left at start | one short run | as B1 | redundant and weaker than B1 beyond noise, or a run > 45 min | candidate, or drop |
-| **B4** *(optional)* | **Physical features + gradient boosting** | P4 (only when practical) | none (mandatory if P-a ❌) | features + model in ≤ 30 min | light tuning only | > 30 min of work, or it competes with data checks or the pitch | candidate (explainable, often complementary) or pitch material only |
+| **B4** *(optional)* | **Physical features + gradient boosting** | P4 (only when practical) | none (mandatory if P-a ❌) | features + model in ≤ 30 min | light tuning only | > 30 min of work, or it competes with data checks or the pitch | candidate (explainable) or pitch material only |
 | E6 | Optional: second fold for top candidates | owner | small data, time | — | variance estimate | after 16:15 | informs ranking |
-| E7 | Optional advanced: weight averaging of compatible checkpoints | P2 | same architecture + pretrained start + settings, spare time | — | vs. prediction ensemble | any complexity | usually skip |
 | E8 | Optional: full-data retrain of the final model | P1/P2 | **final submission already accepted**, runtime fits before 17:15 | — | can't be validated, so the recipe must be stable | anything late | submit only if done and verified |
 
 **Parallelism:** B2 and B4 (CPU-friendly) run alongside B1 and B3 (GPU). **At most one running GPU job per person.**
-**Mandatory:** E0, B1 or B2 (whichever is permitted). **Optional/alternatives:** B3, B4, E6, E7, E8.
+**Mandatory:** E0, B1 or B2 (whichever is permitted). **Optional/alternatives:** B3, B4, E6, E8.
 
 ## 12. Compute and checkpointing
 
@@ -431,41 +426,23 @@ Resumable state: weights, optimizer, scheduler, mixed-precision scaler (if used)
 
 ---
 
-## 13. Final selection and ensemble (16:15–17:30)
+## 13. Final model selection (16:15–17:30)
 
 ### 13a. Selection table (P1 maintains it, P4 cross-checks)
-| Run | Branch | Official val metric | ± noise | Accuracy | Macro-F1 | Weakest class | Inference time | Size | Disagreement with best | Ensemble gain | Eligible |
+| Rank | Run | Branch | Official val metric | ± noise | Accuracy | Macro-F1 | Weakest class | Stable? | Inference time | Size | Eligible |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | | | | |
 
-**16:15: top-three ranking:**
-1. Rank all eligible candidates by the official validation metric.
-2. Where differences are within noise, prefer the more stable run (consistent across epochs/folds) and the simpler model.
-3. The top three are the **three strongest individual models**, even if two come from the same branch. Others stay as alternatives.
-
-### 13b. Ensemble decision procedure (16:45)
-1. **Compatibility checks:**
-   - identical validation ids and order
-   - identical class order
-   - finite, valid probabilities
-   - compatible preprocessing and output semantics
-   - same split ID
-2. **Is averaging appropriate for the metric?** For label-based metrics (accuracy, F1), averaging probabilities and taking the top class is standard. For multi-label, thresholds must be re-tuned. For rank or probability metrics, check calibration.
-3. Evaluate on validation with the official metric:
-   - **best single**
-   - **every 2-model equal-weight average** of the top three
-   - the **3-model equal-weight average**
-
-   If two of the top three are near-duplicates (high agreement, no gain together), **one model from outside the top three** with clear complementarity may replace one ensemble member. It must be eligible and still evaluated on the same validation set.
-4. **Choose the simplest option whose gain over the best single model exceeds the noise estimate.** Otherwise choose the best single model.
-5. Weighted averaging only with clear validation evidence, and never fine-grained weight tuning on a small validation set.
-
-**All outcomes are acceptable:** best single · two-model · three-model · and the remaining top-three models stay available as alternatives.
-**Never pick a complicated ensemble just because it has three models.**
+### 13b. Choosing the final model (16:15 ranking → 16:45 decision)
+1. Rank all eligible candidates by the **official validation metric**.
+2. If #1 and #2 are **within noise**, prefer the one that is more **stable** (consistent across epochs/folds), weaker classes less bad, and simpler/faster to run on the test set.
+3. **Final model = rank #1.** Ranks **#2 and #3** are **ready backups**: artifacts complete and **test predictions already generated**, so either can be submitted in minutes if #1 has a problem.
+4. Never switch to a different model after 17:15 unless #1's submission fails verification.
+5. Two of the top three may come from the same branch. That's fine.
 
 ### 13c. Submission timing
-- **≤ 17:00:** the current best eligible strategy is submitted (if not already).
-- **≤ 17:30:** the final strategy is submitted, **accepted** and logged (M4).
+- **≤ 17:00:** the current best eligible model is submitted (if not already).
+- **≤ 17:30:** the final model is submitted, **accepted** and logged (M4).
 - **17:30–17:45:** only safe tweaks, and only if M4 is done (e.g. test-time augmentation confirmed on validation). Otherwise nothing.
 - **Optional full-data retrain (E8)** never replaces an accepted submission unless it's finished and verified before 17:30.
 
@@ -473,7 +450,7 @@ Resumable state: weights, optimizer, scheduler, mixed-precision scaler (if used)
 
 ## 14. Final submission checklist (P1, with P4 cross-checking)
 
-- [ ] The final strategy is recorded in the selection table, with complete artifacts for every member model
+- [ ] The final model (rank #1) is recorded in the selection table with complete artifacts. Backups #2/#3 have test predictions ready.
 - [ ] Test predictions use the **same preprocessing and test-time augmentation** as validation
 - [ ] Ids complete and correct. Row count correct.
 - [ ] Format, columns, label spelling or probability format exactly as specified
@@ -500,7 +477,7 @@ Resumable state: weights, optimizer, scheduler, mixed-precision scaler (if used)
 | 14:45–16:15 | eligibility checks, ranking, best-so-far submissions | B1 full evaluation | B2 / B3 full evaluation | error analysis · pitch storyline (+ B4 light tuning) |
 | 15:30 | 🗣 **sync 2:** status, stop non-improving work | | | |
 | **16:15** | 🗣 **sync 3: top-three ranking** (M3), stop new experiments | finish artifacts + test probabilities | finish artifacts + test probabilities | slides draft |
-| 16:45 | **ensemble decision** (section 13b) | support | support | visuals from the selected models |
+| 16:45 | **final model decision** (section 13b) | support | support | visuals from the selected model |
 | 16:45–17:30 | **final submission + checklist** (M4) | test inference support | test inference support | **pitch only from 17:15** |
 | 17:30–17:45 | optional safe tweak only if M4 is done | | | rehearsal 1 |
 | **17:45–18:30** | 🔒 **freeze:** verify, prepare technical Q&A | pitch feedback | pitch feedback | rehearsals 2–3 (M5) |
@@ -513,8 +490,8 @@ Resumable state: weights, optimizer, scheduler, mixed-precision scaler (if used)
 | **G3 · any time** | An experiment hits its stop condition (section 11) | Stop or simplify it |
 | **G4 · 14:45** | B1 doesn't beat B2 in screening | B2/B3 get priority. B1 gets one more targeted try. |
 | **G5 · any time** | Strong validation/leaderboard disagreement | Investigate with evidence (section 8e). Selection stays validation-based. |
-| **G6 · 16:15** | Fewer than three eligible candidates | Rank and combine what's eligible. No last-minute new models. |
-| **G7 · 16:45** | No ensemble beats the best single model beyond noise | Submit the best single model |
+| **G6 · 16:15** | Fewer than three eligible candidates | Rank what's eligible. No last-minute new models. |
+| **G7 · 16:45** | #1 fails a last check (artifacts, preprocessing, submission format) | Submit backup #2 |
 | **G8 · 17:45** | Freeze | Verification and pitch only |
 
 ---
@@ -524,14 +501,14 @@ Resumable state: weights, optimizer, scheduler, mixed-precision scaler (if used)
 | # | Slide | Content | Time |
 |---|---|---|---|
 | 1 | Why clouds matter | Solar power, forecasting, Earth observation | 15 s |
-| 2 | What we built | Four branches → top three → final strategy (the workflow diagram). Official validation + leaderboard result. | 20 s |
+| 2 | What we built | Four approaches trained separately → fair comparison → best model (the workflow diagram). Official validation + leaderboard result. | 20 s |
 | 3 | **Our insight** | One finding backed by evidence: real images, validation numbers, before/after | 40 s |
 | 4 | What's hard | Confusion matrix + example mistakes. Genuinely ambiguous classes. | 25 s |
 | 5 | What's next | A realistic next step | 20 s |
 
 **Evidence rules:** every claim is backed by our validation results or real images. **Grad-CAM shows where the model's attention concentrates. It doesn't prove physical understanding.**
 **One strong visual:** a chronological **"Day in the Sky"** prediction timeline *if suitable timestamps exist*. Otherwise, a gallery of correct vs. incorrect predictions.
-"Our three models disagree mostly on X vs. Y" is a strong, honest story if the data shows it.
+"We compared four different approaches fairly, and here is why the winner won" is a strong, honest story. So is "all models struggle with X vs. Y", if the data shows it.
 
 ---
 
@@ -543,7 +520,6 @@ Resumable state: weights, optimizer, scheduler, mixed-precision scaler (if used)
 | Team composition changes | Section 3, role variants for 3/4/5+ |
 | Misread task, metric, format or permissions | Section 4, four permission questions |
 | Leaky or unrepresentative validation | Sections 8b–8d, evidence-based investigation |
-| Ensemble of near-identical models | Complementarity check, outside-top-three substitution (section 13b) |
 | Duplicate work between teammates | Experiment claiming (section 10a) |
 | Overfitting a small validation set | Noise estimate, equal weights, limited variants (section 9f) |
 | Compute delayed | Confirmed vs. backup table, CPU-feasible candidates |
@@ -600,7 +576,7 @@ which branches run (B1–B4) · version → v3.4.
 **Plan review:**
 ```text
 Review this 5-hour hackathon plan (cloud-type classification from all-sky images; details revealed at start).
-Focus on Target A: four candidate branches, ranking the top three individual models, and choosing the best validated single or ensemble submission.
+Focus on Target A: four candidate branches, ranking the top three individual models, and submitting the best validated single model (no ensembling).
 List the 5 most important weaknesses, contradictions or risky assumptions, with concrete fixes.
 Do not redesign the plan, add software architecture or invent dataset facts. Keep it short.
 [PASTE PLAN]
@@ -619,9 +595,5 @@ for a team of [N], (4) the split rule, (5) new risks. Be brief and actionable.
 ## Appendix
 
 **Prepared tools (optional):** a draft notebook exists from earlier preparation. It's adopted only if it fits v3.4. **If they conflict, the plan wins.**
-**Learning goals:** watch the train/validation gap, the effect of the split choice, frozen vs. fine-tuned vs. data size, whether combinations beat single models, and what the error analysis shows.
+**Learning goals:** watch the train/validation gap, the effect of the split choice, frozen vs. fine-tuned vs. data size, how the four approaches compare, and what the error analysis shows.
 *"How do I know this score is real?"* comes before *"How do I make it higher?"*
-
-
-#   S k y V i s i o n  
- 
