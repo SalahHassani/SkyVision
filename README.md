@@ -2,9 +2,14 @@
 
 **Cloud-type classification from 180° all-sky camera images** · TU Berlin ML Hackathon, 12 December 2026
 
+## 🏆 We won the hackathon!
+
+After finishing 3rd on the leaderboard, we pitched to the judges and won the hackathon.
+
 | Result | |
 |---|---|
-| 🥉 **Final (private test) leaderboard** | **3rd place · 92.09 % Macro-F1** |
+| 🏆 **Overall** | **Winner** |
+| Final (private test) leaderboard | 3rd place · 92.09 % Macro-F1 |
 | Public validation leaderboard | 95.80 % Macro-F1 |
 | Best validation upload | 3-model ensemble, 0.939 grouped 5-fold CV Macro-F1 |
 
