@@ -1,0 +1,39 @@
+{
+ "single_new": {
+  "ft_amaan_clip_b16_224": 0.9123749562056526,
+  "ft_amaan_clip_l14_224": 0.9235068380213386,
+  "ft_amaan_clip_l14_224_s1": 0.9193875872170063,
+  "ft_amaan_cnxt_t448_ps2": 0.9271455446579445,
+  "ft_amaan_clip_l14_224_avg": 0.9284794191328841
+ },
+ "previous models only": {
+  "greedy_cv": 0.9388678150121583,
+  "nested_cv": 0.9321040039858888,
+  "nested_acc": 0.941346850108617,
+  "members": [
+   "ft_cnxt_t448_ps",
+   "fr_dinov2_C0.3",
+   "ft_dino_b448"
+  ]
+ },
+ "previous + new": {
+  "greedy_cv": 0.9410486529234138,
+  "nested_cv": 0.9347427408088025,
+  "nested_acc": 0.943519188993483,
+  "members": [
+   "ft_cnxt_t448_ps",
+   "fr_dinov2_C0.3",
+   "ft_amaan_clip_l14_224"
+  ]
+ },
+ "new only": {
+  "greedy_cv": 0.9313711799368465,
+  "nested_cv": 0.9291868751246183,
+  "nested_acc": 0.941346850108617,
+  "members": [
+   "ft_amaan_clip_l14_224_avg",
+   "ft_amaan_cnxt_t448_ps2"
+  ]
+ },
+ "differs_from_uploaded": 4
+}
